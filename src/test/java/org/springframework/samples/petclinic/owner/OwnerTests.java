@@ -90,6 +90,24 @@ class OwnerTests {
 	}
 
 	@Test
+	void shouldFlagEmailWhenDomainHasNoDot() {
+		Owner owner = validOwner();
+		owner.setEmail("george@localhost");
+
+		Set<ConstraintViolation<Owner>> violations = createValidator().validate(owner);
+
+		assertThat(violations).hasSize(1);
+		assertThat(violations.iterator().next().getPropertyPath()).hasToString("email");
+
+		owner.setEmail("user@example");
+
+		violations = createValidator().validate(owner);
+
+		assertThat(violations).hasSize(1);
+		assertThat(violations.iterator().next().getPropertyPath()).hasToString("email");
+	}
+
+	@Test
 	void shouldFlagEmailWhenBlank() {
 		Owner owner = validOwner();
 		owner.setEmail("   ");

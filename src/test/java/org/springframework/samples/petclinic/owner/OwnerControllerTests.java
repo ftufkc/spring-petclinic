@@ -155,7 +155,22 @@ class OwnerControllerTests {
 				.param("email", "invalid-email"))
 			.andExpect(status().isOk())
 			.andExpect(model().attributeHasFieldErrors("owner", "email"))
-			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Email"))
+			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Pattern"))
+			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
+	}
+
+	@Test
+	void processCreationFormWithEmailDomainHasNoDot() throws Exception {
+		mockMvc
+			.perform(post("/owners/new").param("firstName", "Joe")
+				.param("lastName", "Bloggs")
+				.param("address", "123 Caramel Street")
+				.param("city", "London")
+				.param("telephone", "1316761638")
+				.param("email", "george@localhost"))
+			.andExpect(status().isOk())
+			.andExpect(model().attributeHasFieldErrors("owner", "email"))
+			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Pattern"))
 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
 	}
 
@@ -326,7 +341,7 @@ class OwnerControllerTests {
 				.param("email", "invalid-email"))
 			.andExpect(status().isOk())
 			.andExpect(model().attributeHasFieldErrors("owner", "email"))
-			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Email"))
+			.andExpect(model().attributeHasFieldErrorCode("owner", "email", "Pattern"))
 			.andExpect(view().name("owners/createOrUpdateOwnerForm"));
 	}
 
