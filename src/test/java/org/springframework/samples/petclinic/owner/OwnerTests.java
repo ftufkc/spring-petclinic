@@ -15,8 +15,15 @@
  */
 package org.springframework.samples.petclinic.owner;
 
-import org.junit.jupiter.api.Test;
+import java.util.Set;
 
+import org.junit.jupiter.api.Test;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
+
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +53,78 @@ class OwnerTests {
 		owner.addPet(pet);
 
 		assertEquals(1, owner.getPets().size());
+	}
+
+	@Test
+	void shouldNotFlagEmailWhenNull() {
+		Owner owner = validOwner();
+
+		assertThat(createValidator().validate(owner)).isEmpty();
+	}
+
+	@Test
+	void shouldNotFlagEmailWhenEmpty() {
+		Owner owner = validOwner();
+		owner.setEmail("");
+
+		assertThat(createValidator().validate(owner)).isEmpty();
+	}
+
+	@Test
+	void shouldNotFlagEmailWhenValid() {
+		Owner owner = validOwner();
+		owner.setEmail("george@example.com");
+
+		assertThat(createValidator().validate(owner)).isEmpty();
+	}
+
+	@Test
+	void shouldFlagEmailWhenInvalidFormat() {
+		Owner owner = validOwner();
+		owner.setEmail("invalid-email");
+
+		Set<ConstraintViolation<Owner>> violations = createValidator().validate(owner);
+
+		assertThat(violations).hasSize(1);
+		assertThat(violations.iterator().next().getPropertyPath()).hasToString("email");
+	}
+
+	@Test
+	void shouldFlagEmailWhenBlank() {
+		Owner owner = validOwner();
+		owner.setEmail("   ");
+
+		Set<ConstraintViolation<Owner>> violations = createValidator().validate(owner);
+
+		assertThat(violations).hasSize(1);
+		assertThat(violations.iterator().next().getPropertyPath()).hasToString("email");
+	}
+
+	@Test
+	void shouldFlagEmailWhenLongerThanMaxLength() {
+		Owner owner = validOwner();
+		owner.setEmail("a".repeat(64) + "@" + "a".repeat(52) + ".com");
+
+		Set<ConstraintViolation<Owner>> violations = createValidator().validate(owner);
+
+		assertThat(violations).hasSize(1);
+		assertThat(violations.iterator().next().getPropertyPath()).hasToString("email");
+	}
+
+	private Owner validOwner() {
+		Owner owner = new Owner();
+		owner.setFirstName("George");
+		owner.setLastName("Franklin");
+		owner.setAddress("110 W. Liberty St.");
+		owner.setCity("Madison");
+		owner.setTelephone("6085551023");
+		return owner;
+	}
+
+	private Validator createValidator() {
+		LocalValidatorFactoryBean localValidatorFactoryBean = new LocalValidatorFactoryBean();
+		localValidatorFactoryBean.afterPropertiesSet();
+		return localValidatorFactoryBean;
 	}
 
 }
