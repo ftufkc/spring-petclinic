@@ -31,7 +31,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -65,8 +64,9 @@ public class Owner extends Person {
 	@Pattern(regexp = "\\d{10}", message = "{telephone.invalid}")
 	private String telephone;
 
+	// Dotless domains rejected; ^$ keeps blank valid; one message per field.
 	@Column(length = 120)
-	@Email(message = "{email.invalid}")
+	@Pattern(regexp = "^$|^[^@\\s]+@[^@\\s.]+(?:\\.[^@\\s.]+)+$", message = "{email.invalid}")
 	@Size(max = 120)
 	private String email;
 
